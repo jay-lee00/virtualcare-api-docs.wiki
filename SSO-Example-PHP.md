@@ -19,10 +19,13 @@ function createToken($emailAddress, $userRole, $issuer, $audience, $expireAt, $p
     return $jwt;
 }
 
-function buildLoginUri($websiteDomain, $accessToken) {
-	return 'https://' . $websiteDomain . '/customer.access?jwt=' . $accessToken;
+//$userType = 'customer' or 'clinician'
+function buildLoginUri($websiteDomain, $userType, $accessToken) {
+	return 'https://' . $websiteDomain . '/' . $userType . '.access?jwt=' . $accessToken;
 }
-​
+​​
+
+//generate patientLoginUri
 $email = 'jdoe@example.com';
 $role = 'patient';
 $expires = time() + 60; //Expire 60 seconds after issuing
@@ -32,5 +35,18 @@ $privateKey = openssl_pkey_get_private('file://' . __DIR__ . '/private.key');
 ​
 $token = createToken($email, $role, 'examplehealth', 'snapmd', $expires, $privateKey);
 
-$loginUri = buildLoginUri($domain, $token);
+$patientLoginUri = buildLoginUri($domain, 'customer', $token);
+
+
+//generate clinicianLoginUri
+$email = 'jdoe@example.com';
+$role = 'clinician';
+$expires = time() + 60; //Expire 60 seconds after issuing
+$domain = 'example.connectedcare.md'; //The domain of the hospital
+​
+$privateKey = openssl_pkey_get_private('file://' . __DIR__ . '/private.key');
+​
+$token = createToken($email, $role, 'examplehealth', 'snapmd', $expires, $privateKey);
+
+$clinicianLoginUri = buildLoginUri($domain, 'clinician', $token);
 ```

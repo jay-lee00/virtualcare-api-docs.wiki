@@ -14,13 +14,14 @@ public virtual string Encode(string name, string email)
     return handler.WriteToken(_token);
 }
 
-protected override SecurityToken BuildToken(string name, string email)
+//role = "patient" or "clinician"
+protected override SecurityToken BuildToken(string name, string email, string role)
 {
     var claimList = new List<Claim>
     {
         new Claim(ClaimTypes.Name, name),
         new Claim(ClaimTypes.Email, email),
-        new Claim(ClaimTypes.Role, "patient")
+        new Claim(ClaimTypes.Role, role)
     };
 
     var handler = new JwtSecurityTokenHandler();

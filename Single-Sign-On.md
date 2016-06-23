@@ -1,11 +1,11 @@
-For clients that maintain their own customer login system, we offer the ability to conduct [single sign-on (SSO)](https://en.wikipedia.org/wiki/Single_sign-on) through our system. This will make the use of the VCM system more seamless to patients and enable you more control over who can access consultations.
+For clients that maintain their own customer login system, we offer the ability to conduct [single sign-on (SSO)](https://en.wikipedia.org/wiki/Single_sign-on) through our system. This will make the use of the VCM system more seamless to users and enable you more control over who can access consultations.
 
 Our SSO is handled via [JSON Web Token (JWT)](https://en.wikipedia.org/wiki/JSON_Web_Token) using asymmetrical authentication. What this means, is we offer a way for you to log users into our system that is both easy to use and secure. It also is simple enough that it should fit into most systems with minimal work.
 
 
 ## Requirements for SSO
 
-While you don't need to have API access to implement SSO, the VCM system needs to have a matching account for the patient. In practice, this usually means that you will need to create the patient's account via our API. You can find out how that part works with our [patient management examples](Patient-Management).
+While you don't need to have API access to implement SSO, the VCM system needs to have a matching account for the user. In practice, this usually means that you will need to create the user's (patient or clinician) account via our API. You can find out how that part works with our [patient management examples](Patient-Management) and [clinician management examples](Staff-Management).
 
 When you request for SSO to be setup for your site, we will need the public half of a 2048 bit RSA keypair and the issuer name you will be using in your JWT data. Instructions for these both can be provided when you request SSO be enabled.
 
@@ -22,18 +22,18 @@ For most purposes, we recommend using a JWT library in the programming language 
 While there are many fields that can be used in JWT, there are only a few required minimum fields that we currently verify. They are as follows:
 
 * email - (string) The e-mail address for the user. This is used to identify the account in the VCM system.
-* role - (string) The role of the user to be logged on. Currently, only "patient" is supported.
+* role - (string) The role of the user to be logged on. Currently, "patient" and "clinican" are supported.
 * iss - (string) The issuer. This should be the issuer name that you verified with SnapMD support when setting up SSO.
 * aud - (string) The audience for this token. It should always be "snapmd".
 * exp - (integer) A timestamp ([UNIX time](https://en.wikipedia.org/wiki/Unix_time)) indicating a time after which the token should be considered invalid. We recommend it be the current time plus 5-15 minutes. You can use longer expiration periods in sandbox for troubleshooting.
 
-*Note:* We do not check the referer header or do any source restriction on SSO calls. We verify the token by the cryptographic signature on it. As such, the private key you use for signing must be protected at all times. With it, an attacker can impersonate any patient on your VCM site.
+*Note:* We do not check the referer header or do any source restriction on SSO calls. We verify the token by the cryptographic signature on it. As such, the private key you use for signing must be protected at all times. With it, an attacker can impersonate any user on your VCM site.
 
 
 ### Using the JWT Token String
 
-Once you feed the data into the JWT library you're using, you'll get back a string of characters. This is the signed token that allows the patient to log in directly.
+Once you feed the data into the JWT library you're using, you'll get back a string of characters. This is the signed token that allows the user to log in directly.
 
-You will combine this JWT token with your website address to create the login URL that the user will access. The format is `https://DOMAIN/customer.access?jwt=TOKEN` where "DOMAIN" is the domain for your VCM site and TOKEN is the JWT token you created for the patient.
+You will combine this JWT token with your website address to create the login URL that the user will access. The formats are `https://DOMAIN/customer.access?jwt=TOKEN` for patient access and `https://DOMAIN/clinician.access?jwt=TOKEN` for clinician access where "DOMAIN" is the domain for your VCM site and TOKEN is the JWT token you created for the user.
 
 Simply redirect the user to this login URL, or provide a clickable link that will take them to it, and the user will be taken to their patient homepage on the VCM system.
