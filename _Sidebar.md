@@ -9,3 +9,4 @@
 * [Staff Management](Staff-Management)
 * [Scheduling Appointments](Scheduling-Appointments)
 * [Managing Availability](Managing-Availability)
+* [Managing Rules](Managing-Rules)
